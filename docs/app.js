@@ -63,6 +63,9 @@ function tableLabel(table) {
   return map[table] || table;
 }
 async function api(path, method, data) {
+  if (window.TOS_DEMO && window.TOS_DEMO.enabled) {
+    return window.TOS_DEMO.api(path, method, data);
+  }
   const headers = {'Accept':'application/json','X-TOS-Operator':operator()};
   if (data !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, {
@@ -753,7 +756,9 @@ document.addEventListener('click', async function (event) {
   const action = event.target.closest('[data-action]');
   if (!action) return;
   const kind = action.dataset.action;
-  if (kind === 'new-vessel') openVesselModal(null);
+  if (kind === 'reset-demo') {
+    if (window.TOS_DEMO?.enabled && confirm('恢复课堂演示的初始数据？当前浏览器中的演示修改将被清除。')) window.TOS_DEMO.reset();
+  } else if (kind === 'new-vessel') openVesselModal(null);
   else if (kind === 'edit-vessel') {
     const record = state.vessels.find(v => v.vessel_id === action.dataset.id) ||
       (await api('/api/vessels')).find(v => v.vessel_id === action.dataset.id);

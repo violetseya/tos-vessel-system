@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 
 ROOT = Path(__file__).resolve().parent
-STATIC_ROOT = ROOT / "static"
+STATIC_ROOT = ROOT / "docs"
 DB_PATH = Path(os.environ.get("TOS_DB_PATH", ROOT / "data" / "tos.sqlite")).resolve()
 HOST = os.environ.get("TOS_HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", os.environ.get("TOS_PORT", "18765")))

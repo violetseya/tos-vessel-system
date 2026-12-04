@@ -703,4 +703,10 @@ tbody td { color: #3f5965; }
   .topbar { top: 91px; }
 }
 .modal-actions { position: sticky; bottom: 0; z-index: 3; background: rgba(255,255,255,.98); box-shadow: 0 -5px 14px rgba(20,45,63,.04); }
+.button-primary:not(:disabled) { background: #087a73; color: #fff; }
+.button-primary:not(:disabled):hover { background: #075e61; color: #fff; }
+.grid-mode-button.active { border-color: #087a73; background: #087a73; color: #fff; box-shadow: 0 3px 8px rgba(8,122,115,.18); }
+.grid-mode-button.active:hover { border-color: #075e61; background: #075e61; color: #fff; }
+.category-button.active { color: #fff; background: #087a73; }
+.category-button.active small { color: #e5f3f0; }
 

@@ -321,6 +321,9 @@ select:focus, input:focus, textarea:focus { border-color: #559b96; box-shadow: 0
 .structure-tab-button:hover { color: #0b7776; }
 .structure-tab-button.active { color: #0b7776; border-color: #d18c37; }
 .structure-tab.active { gap: 12px; }
+#structure-bays > .table-panel table { font-size: 10px; }
+#structure-bays > .table-panel thead th, #structure-bays > .table-panel tbody td { padding-left: 8px; padding-right: 8px; }
+.button-primary:disabled { color: #879599; background: #e5eae9; box-shadow: none; transform: none; cursor: not-allowed; }
 .bay-panel, .cover-panel, .grid-panel, .master-table-panel, .table-panel { border-radius: 7px; }
 .bay-panel .panel-toolbar { min-height: 47px; }
 .bay-list { padding: 6px; }
@@ -390,7 +393,7 @@ select:focus, input:focus, textarea:focus { border-color: #559b96; box-shadow: 0
 .field-help { color: #819096; }
 .empty-table { color: #849298; }
 @media (min-width: 1220px) {
-  #structure-bays.active { grid-template-columns: minmax(360px, .88fr) minmax(470px, 1.12fr); align-items: start; }
+  #structure-bays.active { grid-template-columns: minmax(430px, 1.04fr) minmax(470px, .96fr); align-items: start; }
   #structure-bays > .table-panel { position: sticky; top: 80px; }
 }
 @media (max-width: 1120px) {

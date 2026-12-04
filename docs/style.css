@@ -234,6 +234,7 @@ body { background: var(--canvas); color: var(--ink); }
 .nav-item:hover { background: #19384d; color: #fff; }
 .nav-item.active { background: #1b4054; color: #fff; border-left-color: #e4b258; box-shadow: none; }
 .nav-icon { color: #91a7b1; }
+.nav-icon svg { width: 19px; height: 19px; display: block; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
 .nav-item.active .nav-icon { color: #edc674; }
 .nav-count { background: rgba(255,255,255,.1); color: #d2dde1; border-radius: 4px; }
 .connection-state { border-radius: 6px; background: #173447; border-color: #2b4b5d; padding: 12px 10px; margin-bottom: 18px; }

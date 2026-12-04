@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOS 船舶资料与结构管理</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-nav="dashboard">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>HARBOR<span>OS</span></strong><small>TERMINAL OPERATING SYSTEM</small></span>
+      </a>
+      <div class="side-label">船舶管理</div>
+      <nav class="primary-nav" aria-label="主导航">
+        <button class="nav-item active" data-nav="dashboard"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span><span>运行总览</span></button>
+        <button class="nav-item" data-nav="vessels"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 17.5 6.2 11h11.6l2.2 6.5"/><path d="M3 17.5h18l-2.5 3H6zM9 11V6h6v5M12 3v3M7 14h.01M12 14h.01M17 14h.01"/></svg></span><span>船舶资料</span><span class="nav-count" id="vessel-nav-count">—</span></button>
+        <button class="nav-item" data-nav="structure"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4.5h16v15H4zM4 10h16M10 4.5v15M16 4.5v15"/></svg></span><span>船舶结构</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-label">数据库</div>
+        <div class="connection-state"><span class="status-dot"></span><span><b>SQLite 已连接</b><small>本地数据文件</small></span></div>
+        <div class="sidebar-foot">TOS · VESSEL MASTER</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>运营基础数据</span><b>/</b><strong id="page-crumb">运行总览</strong></div>
+        <div class="top-actions">
+          <label class="operator-field"><span>操作员</span><input id="operator-name" value="system" maxlength="64" aria-label="操作员"></label>
+          <span class="top-separator"></span>
+          <span class="system-clock" id="system-date">本地模式</span>
+        </div>
+      </header>
+
+      <div id="toast" class="toast" role="status"></div>
+
+      <section class="page-section active" id="page-dashboard">
+        <div class="page-heading">
+          <div><div class="eyebrow">VESSEL DATA</div><h1>运行总览</h1><p>船舶主档、贝位、舱盖板与箱位数据</p></div>
+          <button class="button button-primary" data-action="new-vessel"><span>＋</span> 新建船舶</button>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-label">船舶档案</div><div class="metric-value" id="metric-vessels">—</div><div class="metric-foot"><span class="metric-symbol ship">V</span>船舶主档记录</div></article>
+          <article class="metric-card"><div class="metric-label">贝位结构</div><div class="metric-value" id="metric-bays">—</div><div class="metric-foot"><span class="metric-symbol bay">B</span>甲板与舱内贝位</div></article>
+          <article class="metric-card"><div class="metric-label">舱盖板</div><div class="metric-value" id="metric-covers">—</div><div class="metric-foot"><span class="metric-symbol cover">H</span>贝位覆盖列配置</div></article>
+          <article class="metric-card"><div class="metric-label">箱位坐标</div><div class="metric-value" id="metric-slots">—</div><div class="metric-foot"><span class="metric-symbol slot">S</span>冷藏箱位 <b id="metric-reefers">—</b></div></article>
+        </div>
+        <div class="section-row">
+          <div><div class="eyebrow">MASTER RECORDS</div><h2>船舶资料</h2></div>
+          <button class="button button-quiet" data-nav="vessels">查看全部 <span>→</span></button>
+        </div>
+        <div class="panel table-panel">
+          <div class="panel-toolbar"><div><strong>船舶主档</strong><span class="subtle" id="dashboard-vessel-total">读取中</span></div><button class="button button-small" data-action="new-vessel">＋ 新建</button></div>
+          <div class="table-scroll"><table><thead><tr><th>船舶代码</th><th>船舶名称</th><th>船公司</th><th>船型</th><th>载箱量 TEU</th><th>贝位</th><th>箱位</th><th></th></tr></thead><tbody id="dashboard-vessels"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-vessels">
+        <div class="page-heading">
+          <div><div class="eyebrow">VESSEL MASTER</div><h1>船舶资料</h1><p>集中管理船舶标识、归属主体、船体尺度与装载能力。</p></div>
+          <button class="button button-primary" data-action="new-vessel"><span>＋</span> 新建船舶</button>
+        </div>
+        <div class="panel">
+          <div class="panel-toolbar">
+            <div><strong>船舶列表</strong><span class="subtle" id="vessel-total">—</span></div>
+            <label class="search-box"><span>⌕</span><input id="vessel-search" placeholder="搜索船名、代码或 IMO 编号"><kbd>Ctrl K</kbd></label>
+          </div>
+          <div class="table-scroll"><table><thead><tr><th>船舶</th><th>IMO / 呼号</th><th>船旗</th><th>船公司</th><th>类型</th><th>尺度</th><th>TEU</th><th>结构</th><th></th></tr></thead><tbody id="vessel-table"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-structure">
+        <div class="page-heading">
+          <div><div class="eyebrow">VESSEL STRUCTURE</div><h1>船舶结构</h1><p>贝位与舱盖板分表维护，箱位属性可在船图上批量设置。</p></div>
+          <button class="button button-primary" data-action="new-bay"><span>＋</span> 建立贝位</button>
+        </div>
+        <div class="structure-filter panel">
+          <div><label class="field-caption" for="structure-vessel">选择船舶</label><select id="structure-vessel"></select></div>
+          <div class="filter-context" id="structure-context">选择船舶以载入贝位结构</div>
+        </div>
+        <div class="structure-tabs" role="tablist" aria-label="船舶结构数据表">
+          <button class="structure-tab-button active" data-structure-tab="bays" role="tab" aria-selected="true">船舶贝位表</button>
+          <button class="structure-tab-button" data-structure-tab="covers" role="tab" aria-selected="false">船舶舱盖板表</button>
+        </div>
+        <section class="structure-tab active" id="structure-bays" role="tabpanel">
+          <div class="panel table-panel">
+            <div class="panel-toolbar"><div><strong>船舶贝位表</strong><span class="subtle" id="bay-total">—</span></div></div>
+            <div class="table-scroll"><table><thead><tr><th>贝位</th><th>区域</th><th>组贝类型</th><th>层号范围</th><th>最大列 / 中心列</th><th>箱位数</th><th>舱盖板数</th><th></th></tr></thead><tbody id="bay-table"></tbody></table></div>
+          </div>
+          <div class="structure-detail" id="structure-detail">
+            <div class="panel empty-state"><div class="empty-glyph">▦</div><h3>选择一个贝位</h3><p>在船图上批量维护箱位属性。</p></div>
+          </div>
+        </section>
+        <section class="structure-tab" id="structure-covers" role="tabpanel">
+          <div class="panel table-panel">
+            <div class="panel-toolbar"><div><strong>船舶舱盖板表</strong><span class="subtle" id="cover-total">—</span></div><button class="button button-primary button-small" data-action="new-cover" id="new-cover-button" disabled>＋ 新增舱盖板</button></div>
+            <div class="table-scroll"><table><thead><tr><th>船舶</th><th>贝位</th><th>区域</th><th>舱盖板编号</th><th>覆盖列号</th><th></th></tr></thead><tbody id="cover-table"></tbody></table></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div id="modal-root"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

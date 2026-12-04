@@ -691,7 +691,10 @@ tbody td { color: #3f5965; }
   .grid-help { line-height: 1.5; }
   .bulk-tools { gap: 7px; }
   .grid-caption { padding: 0 12px; }
+  .grid-caption { align-items: flex-start; flex-direction: column; gap: 5px; min-height: 0; padding-top: 10px; padding-bottom: 10px; }
+  .grid-caption > div { width: 100%; flex-wrap: wrap; gap: 4px 8px; }
   .grid-legend { font-size: 10px; }
+  .grid-legend { align-self: flex-start; white-space: nowrap; }
   .sidebar { flex-wrap: wrap; justify-content: flex-start; gap: 6px; padding: 9px 12px 7px; }
   .brand { flex: 0 0 100%; padding-bottom: 2px; }
   .primary-nav { width: 100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }

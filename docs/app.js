@@ -276,6 +276,8 @@ function formInput(name, value, options) {
   return '<div class="form-field' + (wide ? ' full' : '') + '"><label>' + esc(label(name)) +
     (required ? '<span class="required-mark">*</span>' : '') + '</label><input name="' + esc(name) +
     '" type="' + esc(inputType) + '" value="' + esc(value) + '"' +
+    (options.min != null ? ' min="' + esc(options.min) + '"' : '') +
+    (options.max != null ? ' max="' + esc(options.max) + '"' : '') +
     (options.step ? ' step="' + esc(options.step) + '"' : '') +
     (options.maxlength ? ' maxlength="' + esc(options.maxlength) + '"' : '') +
     (required ? ' required' : '') + (readonly ? ' readonly' : '') + '>' + help + '</div>';
@@ -445,7 +447,8 @@ function renderSlotGrid(data) {
     }).join('') + '</tr>').join('') + '</tbody>';
   const bulkDisplay = state.gridMode === 'bulk' ? '' : ' style="display:none"';
   return '<div class="panel grid-panel"><div class="panel-toolbar grid-caption"><div><strong>箱位船图</strong><span class="subtle">' +
-    esc(data.bay.bay_dh === 'D' ? '甲板 D' : '舱内 H') + ' · ' + esc(data.bay.bay_type) + '</span></div>' +
+    esc(data.bay.bay_dh === 'D' ? '甲板 D' : '舱内 H') + ' · ' + esc(data.bay.bay_type) + ' · ' +
+    columns.length + ' 列 × ' + tierValues.length + ' 层</span></div>' +
     '<span class="grid-legend"><i></i>冷藏　! 超限限制</span></div>' +
     '<div class="grid-toolbar"><div class="grid-mode-toggle"><button class="grid-mode-button' + (state.gridMode === 'bulk' ? ' active' : '') +
     '" data-action="grid-mode" data-mode="bulk">批量设置</button><button class="grid-mode-button' + (state.gridMode === 'single' ? ' active' : '') +
@@ -473,16 +476,16 @@ function openBayModal(record) {
   const vesselOptions = (state.options.vessels || []).map(v => ({value:v.id,label:v.code + ' · ' + v.name}));
   const fields =
     formInput('vessel_id', state.currentVesselId || '', {options:vesselOptions,required:true,full:true}) +
-    formInput('bay_no', '', {type:'number',step:'1',required:true,help:'基础贝使用奇数编号；组合贝的偶数号不直接录入。'}) +
+    formInput('bay_no', '', {type:'number',min:1,max:999,step:'2',required:true,help:'基础贝使用奇数编号；组合贝的偶数号不直接录入。'}) +
     formInput('bay_dh', 'H', {options:[{value:'H',label:'H · 舱内'},{value:'D',label:'D · 甲板'}],required:true}) +
     formInput('bay_type', 'single', {options:[{value:'single',label:'single · 单小箱贝'},{value:'front',label:'front · 前贝'},{value:'back',label:'back · 后贝'}],required:true}) +
     '<div class="form-section-title">箱位坐标范围</div>' +
-    formInput('max_row', '', {type:'number',step:'2',required:true,help:'输入最大的偶数列号；系统按奇偶列生成两侧列号。'}) +
+    formInput('max_row', '', {type:'number',min:2,max:98,step:'2',required:true,help:'侧列最大 98；若含中心 00，画布最多 99 列。按实际 Bay 图填写。'}) +
     formInput('is_contain_00', false, {boolean:true,help:'是否包含船舶中心列 00。'}) +
-    formInput('min_tier', '', {type:'number',step:'1',required:true,help:'按对应贝位区域的实际 Bay 图填写。'}) +
-    formInput('max_tier', '', {type:'number',step:'1',required:true,help:'系统按范围和步长生成箱位层号。'}) +
-    formInput('tier_step', '2', {type:'number',step:'1',required:true,help:'按船舶 Bay 图设置层号间隔。'});
-  showModal('建立贝位与箱位坐标', '根据船舶 Bay 图设置列号与层号范围，系统生成箱位坐标。', fields,
+    formInput('min_tier', '', {type:'number',min:0,max:99,step:'1',required:true,help:'按对应贝位区域的实际 Bay 图填写。'}) +
+    formInput('max_tier', '', {type:'number',min:0,max:99,step:'1',required:true,help:'按范围和步长生成箱位层号。'}) +
+    formInput('tier_step', '2', {type:'number',min:1,max:2,step:'1',required:true,help:'层号间隔为 1 或 2。'});
+  showModal('建立贝位与箱位坐标', '按船舶 Bay 图设置列号与层号，系统生成可批量维护的箱位画布。', fields,
     async function (form) {
       const payload = makePayload(form);
       const result = await api('/api/bays', 'POST', payload);
@@ -560,8 +563,8 @@ function openSlotModal(record) {
       formInput('coordinate', record.row_no + ' / ' + record.tier_no, {readonly:true});
   } else {
     fields += '<div class="form-section-title">箱位坐标</div>' +
-      formInput('row_no', '', {type:'number',step:'1',required:true,help:'两位列号；00 表示中心列。'}) +
-      formInput('tier_no', '', {type:'number',step:'1',required:true,help:'按贝位的最小层号与最大层号填写。'});
+      formInput('row_no', '', {type:'number',min:0,max:99,step:'1',required:true,help:'两位列号；00 表示中心列。'}) +
+      formInput('tier_no', '', {type:'number',min:0,max:99,step:'1',required:true,help:'按贝位的最小层号与最大层号填写。'});
   }
   fields += '<div class="form-section-title">装载与插座属性</div>' +
     boolOptions('is_reefer', record ? record.is_reefer : 0) +
@@ -837,6 +840,19 @@ $('#operator-name').addEventListener('input', function () {
   localStorage.setItem('tos-operator', this.value);
 });
 $('#operator-name').value = localStorage.getItem('tos-operator') || 'system';
+const entryOperator = $('#entry-operator');
+const entryForm = $('#entry-form');
+if (entryOperator && entryForm) {
+  entryOperator.value = localStorage.getItem('tos-operator') || 'system';
+  entryForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const name = entryOperator.value.trim() || 'system';
+    localStorage.setItem('tos-operator', name);
+    $('#operator-name').value = name;
+    $('#entry-screen').hidden = true;
+    $('#app-shell').hidden = false;
+  });
+}
 $('#system-date').textContent = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'short',day:'numeric'}).format(new Date());
 document.addEventListener('keydown', function (event) {
   if (event.key === 'Escape') closeModal();
@@ -854,3 +870,4 @@ document.addEventListener('keydown', function (event) {
     toast(error.message, true);
   }
 })();
+

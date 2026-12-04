@@ -4,10 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TOS 船舶资料与结构管理</title>
-  <link rel="stylesheet" href="./style.css?v=layout-20261204">
+  <link rel="stylesheet" href="./style.css?v=harbor-20261204-2">
 </head>
 <body>
-  <div class="app-shell">
+  <section class="entry-screen" id="entry-screen" aria-labelledby="entry-title">
+    <div class="entry-visual">
+      <a class="entry-brand" href="#" aria-label="HARBOROS 船舶结构管理系统">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>HARBOR<span>OS</span></strong><small>VESSEL OPERATIONS</small></span>
+      </a>
+      <div class="entry-copy">
+        <span class="entry-kicker">TERMINAL OPERATIONS SYSTEM</span>
+        <h1 id="entry-title">船舶结构<br><span>管理工作台</span></h1>
+        <p>从船舶资料到贝位、舱盖板与箱位属性，<br>在同一工作台中完成维护。</p>
+        <div class="entry-illustration" aria-hidden="true">
+          <svg viewBox="0 0 760 330" role="presentation">
+            <defs>
+              <linearGradient id="entry-hull" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a7180"/><stop offset="1" stop-color="#214b5e"/></linearGradient>
+              <linearGradient id="entry-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#80c1bb" stop-opacity=".58"/><stop offset="1" stop-color="#80c1bb" stop-opacity="0"/></linearGradient>
+            </defs>
+            <path d="M72 228h620l-56 54H132z" fill="url(#entry-hull)" stroke="#86bcb8" stroke-opacity=".58" stroke-width="2"/>
+            <path d="M117 225h518M149 251h510" stroke="#b5d6d1" stroke-opacity=".4"/>
+            <g stroke="#b5d0cc" stroke-opacity=".55" stroke-width="1.4">
+              <path d="M165 172h74v50h-74zM246 172h74v50h-74zM327 172h74v50h-74zM408 172h74v50h-74zM489 172h74v50h-74zM570 172h52v50h-52z" fill="#c17b46" fill-opacity=".78"/>
+              <path d="M204 117h74v50h-74zM285 117h74v50h-74zM366 117h74v50h-74zM447 117h74v50h-74zM528 117h74v50h-74z" fill="#387a83" fill-opacity=".9"/>
+              <path d="M284 62h74v50h-74zM365 62h74v50h-74zM446 62h74v50h-74z" fill="#d3a458" fill-opacity=".9"/>
+            </g>
+            <path d="M12 290c65-19 104 16 167 0s102-16 165 0 105 15 167 0 105-16 165 0 48 10 72 2v38H12z" fill="url(#entry-sea)" opacity=".65"/>
+            <path d="M15 293c61-17 103 16 164 0s103-16 165 0 103 15 164 0 105-16 166 0 46 10 72 2" fill="none" stroke="#92c7c0" stroke-opacity=".72" stroke-width="2"/>
+            <path d="M151 92V36h124v19M151 36l-26 22m150-22 28 22m-181 0h181M183 58v48m90-48v48" fill="none" stroke="#d7b46f" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="entry-footer"><span>VESSEL MASTER · CLASSROOM EDITION</span><span><i></i> 演示环境</span></div>
+    </div>
+    <div class="entry-side">
+      <div class="entry-card">
+        <span class="entry-chip"><i></i> 课堂演示入口</span>
+        <h2>欢迎进入</h2>
+        <p>设置本次演示的操作员名称。</p>
+        <form id="entry-form">
+          <label for="entry-operator">操作员名称</label>
+          <div class="entry-field"><input id="entry-operator" type="text" maxlength="64" value="system" autocomplete="off" placeholder="例如：课程演示员"><span>OP</span></div>
+          <small>无需账号密码，名称仅用于演示记录</small>
+          <button type="submit" class="entry-submit">进入系统 <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="entry-divider"></div>
+        <div class="entry-storage">
+          <span class="entry-storage-icon" aria-hidden="true">▤</span>
+          <span><strong>本地演示数据</strong><small>修改只保存在当前浏览器</small></span>
+        </div>
+      </div>
+      <div class="entry-side-footer">HARBOROS <span>·</span> VESSEL MANAGEMENT</div>
+    </div>
+  </section>
+  <div class="app-shell" id="app-shell" hidden>
     <aside class="sidebar">
       <a class="brand" href="#" data-nav="dashboard">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -21,7 +72,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="side-label">数据库</div>
-        <div class="connection-state"><span class="status-dot"></span><span><b>SQLite 已连接</b><small>本地数据文件</small></span></div>
+        <div class="connection-state"><span class="status-dot"></span><span><b>课堂演示模式</b><small>数据保存在当前浏览器</small></span></div>
         <div class="sidebar-foot">TOS · VESSEL MASTER</div>
       </div>
     </aside>

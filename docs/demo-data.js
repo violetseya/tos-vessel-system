@@ -69,7 +69,7 @@
           const restricted = row === '06' && tier === config.max_tier && config.bay_no === 2;
           slots.push({
             slot_id:id('slot'), bay_id:bay.vessel_bay_id,
-            slot_code:String(config.bay_no).padStart(2,'0') + config.bay_dh + row + String(tier).padStart(2,'0'),
+            slot_code:String(config.bay_no).padStart(3,'0') + config.bay_dh + row + String(tier).padStart(2,'0'),
             row_no:row, tier_no:String(tier), is_reefer:reefer ? 1 : 0,
             reefer_socket_remark:reefer ? '课堂示例插座' : null,
             reefer_voltage:reefer ? 440 : null, reefer_frequency:reefer ? 60 : null,
@@ -97,7 +97,19 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && Array.isArray(parsed.vessels) && Array.isArray(parsed.bays) &&
-            Array.isArray(parsed.covers) && Array.isArray(parsed.slots)) return parsed;
+            Array.isArray(parsed.covers) && Array.isArray(parsed.slots)) {
+          const bayById = new Map(parsed.bays.map(bay => [bay.vessel_bay_id,bay]));
+          let changed = false;
+          parsed.slots.forEach(slot => {
+            const bay = bayById.get(slot.bay_id);
+            if (!bay) return;
+            const code = String(bay.bay_no).padStart(3,'0') + bay.bay_dh +
+              String(slot.row_no).padStart(2,'0') + String(slot.tier_no).padStart(2,'0');
+            if (slot.slot_code !== code) { slot.slot_code = code; changed = true; }
+          });
+          if (changed) saveDb(parsed);
+          return parsed;
+        }
       }
     } catch (error) { /* Use a clean demo copy when browser storage is unavailable. */ }
     const fresh = seed();
@@ -182,7 +194,7 @@
     const normalizedTier=String(tier);
     return Object.assign({
       slot_id:id('slot'),bay_id:bay.vessel_bay_id,
-      slot_code:String(bay.bay_no).padStart(2,'0')+bay.bay_dh+normalizedRow+normalizedTier.padStart(2,'0'),
+      slot_code:String(bay.bay_no).padStart(3,'0')+bay.bay_dh+normalizedRow+normalizedTier.padStart(2,'0'),
       row_no:normalizedRow,tier_no:normalizedTier,is_reefer:0,reefer_socket_remark:null,
       reefer_voltage:null,reefer_frequency:null,reefer_max_power:null,
       is_hazardous_allowed:1,is_oversize_allowed:0,is_open_top_allowed:0,
@@ -252,6 +264,15 @@
       const config={vessel_id:body.vessel_id,bay_no:Number(body.bay_no),bay_dh:body.bay_dh,bay_type:body.bay_type,
         max_row:Number(body.max_row),min_tier:Number(body.min_tier),max_tier:Number(body.max_tier),
         is_contain_00:Number(body.is_contain_00)||0,tier_step:Number(body.tier_step)||2};
+      if (!db.vessels.some(v=>v.vessel_id===config.vessel_id)) throw new Error('请选择有效的船舶');
+      if (!Number.isInteger(config.bay_no)||config.bay_no<1||config.bay_no>999||config.bay_no%2===0) throw new Error('贝位号必须是 1–999 范围内的正奇数');
+      if (!['D','H'].includes(config.bay_dh)) throw new Error('贝位区域只能是 D 或 H');
+      if (!['single','front','back'].includes(config.bay_type)) throw new Error('组贝类型只能是 single、front 或 back');
+      if (!Number.isInteger(config.max_row)||config.max_row<2||config.max_row>98||config.max_row%2!==0) throw new Error('最大列号必须是 02–98 范围内的正偶数');
+      if (!Number.isInteger(config.min_tier)||!Number.isInteger(config.max_tier)||config.min_tier<0||config.max_tier>99||config.min_tier>config.max_tier) throw new Error('层号范围需满足 00 ≤ 最小层号 ≤ 最大层号 ≤ 99');
+      if (![1,2].includes(config.tier_step)) throw new Error('层号步长只能为 1 或 2');
+      if ((config.max_tier-config.min_tier)%config.tier_step!==0) throw new Error('层号范围必须能按所选步长整除');
+      if (![0,1].includes(config.is_contain_00)) throw new Error('中心列选项无效');
       if(db.bays.some(b=>b.vessel_id===config.vessel_id&&b.bay_no===config.bay_no&&b.bay_dh===config.bay_dh))throw new Error('该贝位已存在');
       const bay=Object.assign({vessel_bay_id:id('bay')},config);db.bays.push(bay);
       const evens=[];const odds=[];for(let r=1;r<=config.max_row;r++)(r%2===0?evens:odds).push(String(r).padStart(2,'0'));
@@ -296,6 +317,11 @@
     }
     else if(route==='/api/slots'&&verb==='POST'){
       const bay=db.bays.find(b=>b.vessel_bay_id===body.bay_id);if(!bay)throw new Error('贝位记录不存在');
+      const row=Number(body.row_no),tier=Number(body.tier_no);
+      if(!Number.isInteger(row)||row<0||row>99)throw new Error('列号必须是 00–99 的两位数字');
+      if(row===0&&!Number(bay.is_contain_00))throw new Error('该贝位不包含 00 中心列');
+      if(row!==0&&row>Number(bay.max_row))throw new Error('列号超出贝位最大列号');
+      if(!Number.isInteger(tier)||tier<Number(bay.min_tier)||tier>Number(bay.max_tier))throw new Error('层号超出该贝位范围');
       if(db.slots.some(s=>s.bay_id===body.bay_id&&String(s.row_no)===String(body.row_no).padStart(2,'0')&&String(s.tier_no)===String(body.tier_no)))throw new Error('该坐标已存在箱位');
       const slot=normalizeSlot(slotDefaults(bay,body.row_no,body.tier_no,body));db.slots.push(slot);result={id:slot.slot_id};
     }

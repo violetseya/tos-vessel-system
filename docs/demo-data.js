@@ -317,12 +317,15 @@
     const status=document.querySelector('.connection-state b');
     const detail=document.querySelector('.connection-state small');
     if(section)section.textContent='演示数据';
+    const connection=document.querySelector('.connection-state');
+    if(connection)connection.title='演示模式 · 修改仅保存在当前浏览器';
     if(status)status.textContent='演示模式';
     if(detail)detail.textContent='更改保存在当前浏览器';
     const bottom=document.querySelector('.sidebar-bottom');
     if(bottom){
       const button=document.createElement('button');button.type='button';button.className='button button-small button-outline';
-      button.dataset.action='reset-demo';button.textContent='重置演示数据';bottom.insertBefore(button,bottom.querySelector('.sidebar-foot'));
+      button.dataset.action='reset-demo';button.textContent='重置演示数据';button.title='重置演示数据';bottom.insertBefore(button,bottom.querySelector('.sidebar-foot'));
     }
   }
 })();
+
